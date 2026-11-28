@@ -163,13 +163,13 @@ end
 
 %%% Compressed model
 % orders
-[L1,S1,~]   = svd([LL,SS],'econ','vector');
-[~,S2,R2]   = svd([SS',LL']','econ','vector');
+[L1,S1,~]   = svd([LL,SS],'vector');%,'econ','vector');
+[~,S2,R2]   = svd([SS',LL']','vector');%,'econ','vector');
 S           = S1;
 if numel(S2) < numel(S1)
     S = S2;
 end
-S_nu        = svd(LL,'econ','vector');
+S_nu        = svd(LL,'vector');%,'econ','vector');
 sv          = S/S(1,1);
 sv_nu       = S_nu/S_nu(1,1);
 if isempty(robj) | isinf(robj)
@@ -220,6 +220,7 @@ info.isCC   = isCC;
 if isCC
     info.Jl = Jl;
     info.Jr = Jr;
+    info.J  = Jl;
 end
 info.la     = la_(:);
 info.mu     = mu_(:);
@@ -229,8 +230,8 @@ info.LL     = LL;
 info.SS     = SS;
 info.LA     = diag(info.la);
 info.MU     = diag(info.mu);
-%info.L      = L;
-%info.R      = R;
+info.L      = ones(length(info.la),1);
+info.R      = ones(1,length(info.la));
 info.V      = VV;
 info.W      = WW;
 info.D      = D;
@@ -246,6 +247,7 @@ info.Ar     = Ar;
 info.Br     = Br;
 info.Cr     = Cr;
 info.Dr     = Dr;
+
 % % Barycentric/modal form
 % info.lat    = LAt;
 % info.mut    = MUt;
