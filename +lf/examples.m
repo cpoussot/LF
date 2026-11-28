@@ -38,14 +38,15 @@ switch CAS
         ph.dx   = @(t,x,u) S.A*x + S.B*u;
         ph.y    = @(x,u)   S.C*x + S.D*u;
     case 'mimo_large' % Full I/O 
-        n   = 7;
-        nu  = n;
-        ny  = n;
-        S   = stabsep(rss(n,ny,nu),1e-2);
+        ni  = 7;
+        nu  = ni;
+        ny  = ni+2;
+        S   = stabsep(rss(5*ni,ny,nu),1e-2);
+        n   = length(S.A);
         S.E = eye(n);
-        S.B = eye(n);
-        S.C = eye(n);
-        S.D = 0*ones(n,n);
+        %S.B = rand(ni,nu);
+        %S.C = rand(ny,ni);
+        S.D = 0*ones(ny,nu);
         %
         ph.dx   = @(t,x,u) S.A*x + S.B*u;
         ph.y    = @(x,u)   S.C*x + S.D*u;
