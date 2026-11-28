@@ -41,7 +41,7 @@ switch CAS
         ni  = 7;
         nu  = ni;
         ny  = ni+2;
-        S   = stabsep(rss(5*ni,ny,nu),1e-2);
+        S   = stabsep(rss(100,ny,nu),1e-2);
         n   = length(S.A);
         S.E = eye(n);
         %S.B = rand(ni,nu);
