@@ -1,12 +1,16 @@
-function Hm = mirror(H)
+function [Hm,TL,TR] = mirror(H)
 
+H               = ss(H.e\H.a,H.e\H.b,H.c,H.d);
 [msys,~,TL,TR]  = modalreal(H);
-msys            = ss(msys.e\msys.a,msys.e\msys.b,msys.c,msys.d);
 Amirror         = -abs(diag(msys.a));
 for i = 1:length(Amirror)
+    idx(i)  = 1;
+    if msys.a(i,i)>0
+        idx(i)  = -1;
+    end
     msys.a(i,i) = Amirror(i);
 end
-Hm = msys;
+Hm = ss(TL\msys.a/TR,TL\msys.b,msys.c/TR,msys.d);
 
 % % >> Mirror
 % [Z,P,G] = zpkdata(H);

@@ -19,15 +19,18 @@ end
 if isempty(Hr.e)
     Hr.e = eye(r);
 end
-R = []; O = [];
+%R = []; O = [];
+R = zeros(n,r);
+O = zeros(r,n);
 for ii = 1:numel(la_)
-    R = [R  ((la_(ii)*H.e-H.a)\H.b)*Rj(:,ii)];
-    O = [O; Li(ii,:)*(H.c/((mu_(ii)*H.e-H.a)))];
+    fprintf(sprintf('Observability and Reachability (%d/%d)\n',ii,numel(la_)))
+    R(:,ii) = ((la_(ii)*H.e-H.a)\H.b)*Rj(:,ii);
+    O(ii,:) = Li(ii,:)*(H.c/((mu_(ii)*H.e-H.a)));
+    % R(:,ii) = [R  ((la_(ii)*H.e-H.a)\H.b)*Rj(:,ii)];
+    % O(ii,:) = [O; Li(ii,:)*(H.c/((mu_(ii)*H.e-H.a)))];
 end
 R   = real(R*J);
 O   = real(J'*O);
-%size(R)
-%size(O)
 %norm(-O*H.e*R - LL)
 %norm(-O*H.a*R - SS)
 
