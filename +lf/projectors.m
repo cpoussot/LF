@@ -26,6 +26,8 @@ for ii = 1:numel(la_)
 end
 R   = real(R*J);
 O   = real(J'*O);
+%size(R)
+%size(O)
 %norm(-O*H.e*R - LL)
 %norm(-O*H.a*R - SS)
 
