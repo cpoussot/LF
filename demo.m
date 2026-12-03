@@ -39,19 +39,23 @@ for ii = 1:2:k; R(1:nu,ii) = rand(nu,1)+1i*rand(nu,1); R(1:nu,ii+1) = conj(R(1:n
 for ii = 1:2:q; L(ii,1:ny) = rand(1,ny)+1i*rand(1,ny); L(ii+1,1:ny) = conj(L(ii,1:ny)); end
 
 %%% Loewner 
+% >> Tangential
 opt         = [];
 opt.target  = robj;
 opt.D       = 0*ones(ny,nu);
 opt.real    = true;
-% >> Tangential 
 [htng,itng] = lf.loewner_tng(la_,mu_,W,V,R,L,opt);
-if ~itng.isCC
-    test1 = itng.MU*itng.LL - itng.LL*itng.LA;
-    test2 = itng.V*itng.R - itng.L*itng.W;
-    norm(test1-test2)
-    test1 = itng.MU*itng.SS - itng.SS*itng.LA;
-    test2 = itng.MU*itng.V*itng.R - itng.L*itng.W*itng.LA;
-    norm(test1-test2)
+% Sylvester
+test1 = itng.MU*itng.LL - itng.LL*itng.LA;
+test2 = itng.V*itng.R - itng.L*itng.W;
+norm(test1-test2)
+test1 = itng.MU*itng.SS - itng.SS*itng.LA;
+test2 = itng.MU*itng.V*itng.R - itng.L*itng.W*itng.LA;
+norm(test1-test2)
+% IP
+for i = 1:size(itng.LAt,1)
+    norm(htng(itng.LAt(i,i))*itng.Rt(:,i) - itng.Wt(:,i))
+    norm(itng.Lt(i,:)*htng(itng.MUt(i,i)) - itng.Vt(i,:))
 end
 % >> Block
 [hblk,iblk] = lf.loewner_blk(la_,mu_,W,V,opt);

@@ -54,18 +54,24 @@
 %    * ... Others not documented yet
 % 
 % Note 
-% Sylvester equations 
-%    MU*LL-LL*LA = V*R-L*W 
-%    MU*SS-SS*LA = MU*V*R-L*W*LA
-% may be checked for complex form only, i.e.
-% if ~info.isCC
-%   test1 = info.MU*info.LL - info.LL*info.LA;
-%   test2 = info.V*info.R - info.L*info.W;
-%   norm(test1-test2) % small
-%   test1 = info.MU*info.SS - info.SS*info.LA;
-%   test2 = info.MU*info.V*info.R - info.L*info.W*info.LA;
-%   norm(test1-test2) % small
-% end
+% 1) Sylvester equations 
+%     MU*LL-LL*LA = V*R-L*W 
+%     MU*SS-SS*LA = MU*V*R-L*W*LA
+%    >> may be checked as:
+%    test1 = info.MU*info.LL - info.LL*info.LA;
+%    test2 = info.V*info.R - info.L*info.W;
+%    norm(test1-test2) % small
+%    test1 = info.MU*info.SS - info.SS*info.LA;
+%    test2 = info.MU*info.V*info.R - info.L*info.W*info.LA;
+%    norm(test1-test2) % small
+% 2) Interpolatory condition of hr
+%    hr(la_j) r_j = w_j and 
+%    l_i hr(mu_j) = v_i
+%    >> may be checked as:
+%    for i = 1:size(iloe.LAt,1)
+%       norm(hloe(iloe.LAt(i,i))*iloe.Rt(:,i) - iloe.Wt(:,i))
+%       norm(iloe.Lt(i,:)*hloe(iloe.MUt(i,i)) - iloe.Vt(i,:))
+%    end
 % 
 % Description
 % Loewner rules.
@@ -139,14 +145,13 @@ LL  = zeros(q,k);
 SS  = LL;
 for ii = 1:q
     for jj = 1:k
-        num1        = V(ii,:)*R(:,jj) - L(ii,:)*W(:,jj);
+        num1        =         V(ii,:)*R(:,jj) - L(ii,:)*W(:,jj);
         num2        = mu_(ii)*V(ii,:)*R(:,jj) - L(ii,:)*W(:,jj)*la_(jj);
         den         = mu_(ii)-la_(jj);
         LL(ii,jj)   = num1/den;
         SS(ii,jj)   = num2/den;
     end
 end
-%norm(-SS-SS') 
 
 %%% D-term
 if ~norm(D) == 0
@@ -173,12 +178,22 @@ if isCC
     SS  = real(J'*SS*J);
     V   = real(J'*V);
     W   = real(W*J);
+    %
+    R   = R*J;
+    L   = J'*L;
+    LA  = J'*diag(la_)*J;
+    MU  = J'*diag(mu_)*J;
+else
+    LA  = diag(la_);
+    MU  = diag(mu_);
 end
 
 %%% Compressed model
 % orders
 [L1,S1,~]   = svd([LL,SS],'econ','vector');
-[~,S2,R2]   = svd([SS',LL']','econ','vector');
+%[~,S2,R2]   = svd([SS',LL']','econ','vector');
+[~,S2,R2]   = svd([LL',SS']','econ','vector');
+%
 S           = S1;
 if numel(S2) < numel(S1)
     S = S2;
@@ -192,12 +207,7 @@ if isempty(robj) | isinf(robj)
 elseif robj < 1
     r   = sum(sv>robj);
     nu_ = sum(sv_nu>robj);
-    %r   = min(robj,r)
-    %pause
-    %nu_ = min(robj,nu_);
 elseif robj >= 1
-    %r   = robj;
-    %nu_ = robj;
     r   = min(robj,sum(sv>TOL_SV));
     nu_ = min(robj,sum(sv_nu>TOL_SV));
 end
@@ -230,18 +240,16 @@ h   = @(s) W*((-LL*s+SS)\V) + D;
 Hr  = dss(Ar,Br,Cr,Dr,Er);
 
 %%% Compressed IP
-[Tla,LAt,~] = eig(Ar+Br*Rr,Er); % right IP
-[~,MUt,Tmu] = eig(Ar+Lr*Cr,Er); % left IP
-%[Tla,LAt] = eig(inv(Er)*(Ar+Br*Rr));
-%[Tmu,MUt] = eig((Ar+Lr*Cr)*inv(Er));
-LAt         = diag(LAt);
-MUt         = diag(MUt);
+[Tla,LAt,~] = eig(-Ar-Br*Rr,-Er); % right IP
+[~,MUt,Tmu] = eig(-Ar-Lr*Cr,-Er); % left IP
 LLt         = Tmu*Er*Tla;
 SSt         = Tmu*Ar*Tla;
-Vt          = Tmu*Br; % "-"?
-Wt          = Cr*Tla; % "-"?
-Lt          = Tmu*Lr;
+% Right interpolation values / directions
+Wt          = Cr*Tla; 
 Rt          = Rr*Tla;
+% Left interpolation values / directions
+Vt          = Tmu'*Br;
+Lt          = Tmu'*Lr;
 
 %%% Information
 % Loewner
@@ -257,8 +265,8 @@ info.sv     = sv;
 info.sv_nu  = sv_nu;
 info.LL     = LL; 
 info.SS     = SS;
-info.LA     = diag(info.la);
-info.MU     = diag(info.mu);
+info.LA     = LA;%diag(info.la);
+info.MU     = MU;%diag(info.mu);
 info.L      = L;
 info.R      = R;
 info.V      = V;
@@ -277,13 +285,18 @@ info.Br     = Br;
 info.Cr     = Cr;
 info.Dr     = Dr;
 % Barycentric/modal form
-info.lat    = LAt;
-info.mut    = MUt;
-if (ny == 1) && (nu == 1) 
-    info.vt = Vt./Lt; %-(Tmu*Y'*V)./(Tmu*Y'*L);
-    info.wt = Wt./Rt; %-(W*X*Tla)./(R*X*Tla);
-end
+% norm(hr(LAt(i,i))*Rt(:,i) - Wt(:,i)) == 0
+% norm(Lt(i,:)*hr(MUt(i,i)) - Vt(i,:)) == 0
 info.LLt    = LLt; 
 info.SSt    = SSt;
+info.LAt    = LAt;
+info.MUt    = MUt;
+info.Lt     = Lt;
+info.Rt     = Rt;
 info.Vt     = Vt;
 info.Wt     = Wt;
+
+% if (ny == 1) && (nu == 1) 
+%     info.vt = Vt./Lt; %-(Tmu*Y'*V)./(Tmu*Y'*L);
+%     info.wt = Wt./Rt; %-(W*X*Tla)./(R*X*Tla);
+% end

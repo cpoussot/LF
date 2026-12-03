@@ -1,5 +1,6 @@
 function [Hm,TL,TR] = mirror(H)
 
+%n = length(H.a);
 if ~isempty(H.e)
     H           = ss(H.e\H.a,H.e\H.b,H.c,H.d);
 end
@@ -12,7 +13,7 @@ for i = 1:length(Amirror)
     end
     msys.a(i,i) = Amirror(i);
 end
-Hm = ss(TL\msys.a/TR,TL\msys.b,msys.c/TR,msys.d);
+Hm = ss(TL\msys.a/TR,TL\msys.b,msys.c/TR,msys.d);%,eye(n));
 
 % % >> Mirror
 % [Z,P,G] = zpkdata(H);

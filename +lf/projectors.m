@@ -8,8 +8,8 @@ X   = info_loep.X;
 Y   = info_loep.Y;
 la_ = info_loep.la;
 mu_ = info_loep.mu;
-Rj  = info_loep.R;
-Li  = info_loep.L;
+Rj  = info_loep.R*J';
+Li  = J*info_loep.L;
 %
 r = length(Hr.a);
 n = length(H.a);
@@ -19,15 +19,12 @@ end
 if isempty(Hr.e)
     Hr.e = eye(r);
 end
-%R = []; O = [];
 R = zeros(n,r);
 O = zeros(r,n);
 for ii = 1:numel(la_)
     fprintf(sprintf('Observability and Reachability (%d/%d)\n',ii,numel(la_)))
     R(:,ii) = ((la_(ii)*H.e-H.a)\H.b)*Rj(:,ii);
     O(ii,:) = Li(ii,:)*(H.c/((mu_(ii)*H.e-H.a)));
-    % R(:,ii) = [R  ((la_(ii)*H.e-H.a)\H.b)*Rj(:,ii)];
-    % O(ii,:) = [O; Li(ii,:)*(H.c/((mu_(ii)*H.e-H.a)))];
 end
 R   = real(R*J);
 O   = real(J'*O);

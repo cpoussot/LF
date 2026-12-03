@@ -11,8 +11,8 @@ addpath('D:\cpoussot\Documents\ONERA\GIT\LF')
 %%% Choose case & order
 %CAS = 'siso_simple'; robj = []
 %CAS = 'siso_rand'; robj = []
-%CAS = 'mimo_rand'; robj = 10;%[]
-CAS = 'mimo_large'; robj = 10;
+CAS = 'mimo_rand'; robj = 26;
+%CAS = 'mimo_large'; robj = [];%10;
 %%% END: TO ADAPT BY USER
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -40,10 +40,14 @@ opt         = [];
 opt.target  = robj;
 opt.real    = true;
 [hloe,iloe] = lf.loewner_tng(la_,mu_,W,V,R,L,opt);
-r           = length(iloe.r);
-mdlr.mass   = iloe.Er;
-mdlr.dx     = @(t,x,u) iloe.Ar*x + iloe.Br*u;
-mdlr.y      = @(x,u)   iloe.Cr*x + iloe.Dr*u;
+r           = iloe.r;
+isstable(iloe.Hr)
+iloe.Hr     = lf.mirror(iloe.Hr); % mirror for stability (not recommended in general)
+isstable(iloe.Hr)
+
+mdlr.mass   = iloe.Hr.E;
+mdlr.dx     = @(t,x,u) iloe.Hr.A*x + iloe.Hr.B*u;
+mdlr.y      = @(x,u)   iloe.Hr.C*x + iloe.Hr.D*u;
 
 %%% Computed associated Petrov-Galerkin projectors
 [Vp,Wp,Vx0] = lf.projectors(S,iloe,'svd');

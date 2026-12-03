@@ -1,5 +1,6 @@
 function [G,S,nu,ny,ph] = examples(CAS)
 
+rng(1234)
 ph = [];
 switch CAS
     case 'siso_vsimple' % Very simple
@@ -19,7 +20,6 @@ switch CAS
         ph.dx   = @(t,x,u) S.A*x + S.B*u;
         ph.y    = @(x,u)   S.C*x + S.D*u;
     case 'siso_rand'
-        rng(1234)
         ny  = 1;
         nu  = 1;
         S   = stabsep(rss(100,ny,nu),'Offset',1e-2);
