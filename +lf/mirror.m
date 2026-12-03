@@ -1,6 +1,8 @@
 function [Hm,TL,TR] = mirror(H)
 
-H               = ss(H.e\H.a,H.e\H.b,H.c,H.d);
+if ~isempty(H.e)
+    H           = ss(H.e\H.a,H.e\H.b,H.c,H.d);
+end
 [msys,~,TL,TR]  = modalreal(H);
 Amirror         = -abs(diag(msys.a));
 for i = 1:length(Amirror)
