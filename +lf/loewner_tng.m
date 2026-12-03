@@ -155,7 +155,7 @@ end
 
 %%% D-term
 if ~norm(D) == 0
-    SS  = (SS - L*D*R);
+    SS  = SS - L*D*R;
     V   = V - L*D;
     W   = W - D*R;% - ou + ???
 end
